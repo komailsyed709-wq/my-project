@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VELTORO — Luxury Leather</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Bebas+Neue&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black: #0a0a0a;
+  --black2: #111111;
+  --black3: #1a1a1a;
+  --gold: #c9a84c;
+  --gold2: #e8c96a;
+  --gold3: #f5e0a0;
+  --cream: #f5f0e8;
+  --white: #ffffff;
+  --gray: #888880;
+  --gray2: #444440;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--black);
+  color: var(--cream);
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── CURSOR ── */
+.cursor {
+  width: 8px; height: 8px;
+  background: var(--gold);
+  border-radius: 50%;
+  position: fixed; top: 0; left: 0;
+  pointer-events: none; z-index: 9999;
+  transition: transform 0.1s ease;
+  mix-blend-mode: difference;
+}
+.cursor-ring {
+  width: 36px; height: 36px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  position: fixed; top: 0; left: 0;
+  pointer-events: none; z-index: 9998;
+  transition: width 0.3s, height 0.3s, opacity 0.3s;
+  opacity: 0.6;
+}
+@media (hover: none) { .cursor, .cursor-ring { display: none; } body { cursor: auto; } }
+
+/* ── GRAIN ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 1000; opacity: 0.4;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 500; padding: 0 48px; height: 72px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: linear-gradient(to bottom, rgba(10,10,10,0.95), transparent);
+  transition: background 0.4s;
+}
+nav.scrolled { background: rgba(10,10,10,0.97); border-bottom: 1px solid rgba(201,168,76,0.15); }
+.nav-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px; letter-spacing: 0.18em;
+  color: var(--white); text-decoration: none;
+}
+.nav-logo span { color: var(--gold); }
+.nav-links { display: flex; gap: 36px; align-items: center; }
+.nav-links a {
+  font-size: 11px; font-weight: 400; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--cream);
+  text-decoration: none; transition: color 0.3s; position: relative;
+}
+.nav-links a::after {
+  content: ''; position: absolute; bottom: -4px; left: 0; right: 0;
+  height: 1px; background: var(--gold);
+  transform: scaleX(0); transform-origin: left; transition: transform 0.3s;
+}
+.nav-links a:hover { color: var(--gold); }
+.nav-links a:hover::after { transform: scaleX(1); }
+.nav-right { display: flex; align-items: center; gap: 20px; }
+.nav-cta {
+  font-size: 11px; font-weight: 400; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--black);
+  background: var(--gold); padding: 10px 24px;
+  text-decoration: none; transition: background 0.3s, transform 0.2s; display: inline-block;
+}
+.nav-cta:hover { background: var(--gold2); transform: translateY(-1px); }
+.cart-btn {
+  position: relative; background: none; border: none;
+  color: var(--cream); cursor: none; padding: 4px;
+  display: flex; align-items: center; gap: 8px;
+  font-family: 'Montserrat', sans-serif; font-size: 11px;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  transition: color 0.3s;
+}
+.cart-btn:hover { color: var(--gold); }
+.cart-count {
+  position: absolute; top: -6px; right: -8px;
+  width: 18px; height: 18px; background: var(--gold);
+  border-radius: 50%; font-size: 9px; font-weight: 500;
+  color: var(--black); display: flex; align-items: center;
+  justify-content: center; letter-spacing: 0; transform: scale(0);
+  transition: transform 0.3s;
+}
+.cart-count.show { transform: scale(1); }
+.hamburger {
+  display: none; flex-direction: column; gap: 5px;
+  cursor: none; padding: 4px; background: none; border: none;
+}
+.hamburger span { display: block; width: 24px; height: 1px; background: var(--cream); transition: all 0.3s; }
+.hamburger.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity: 0; }
+.hamburger.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+/* ── MOBILE MENU ── */
+.mobile-menu {
+  position: fixed; inset: 0; top: 72px;
+  background: rgba(10,10,10,0.99); z-index: 490;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 32px;
+  transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.76,0,0.24,1);
+}
+.mobile-menu.open { transform: translateX(0); }
+.mobile-menu a {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 48px; letter-spacing: 0.1em;
+  color: var(--white); text-decoration: none;
+  transition: color 0.3s;
+}
+.mobile-menu a:hover { color: var(--gold); }
+.mobile-menu .mobile-cta {
+  font-family: 'Montserrat', sans-serif; font-size: 11px;
+  letter-spacing: 0.25em; text-transform: uppercase;
+  background: var(--gold); color: var(--black);
+  padding: 14px 36px; margin-top: 8px;
+}
+
+/* ── CART DRAWER ── */
+.cart-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+  z-index: 600; opacity: 0; pointer-events: none;
+  transition: opacity 0.4s;
+}
+.cart-overlay.open { opacity: 1; pointer-events: all; }
+.cart-drawer {
+  position: fixed; top: 0; right: 0; bottom: 0;
+  width: 420px; max-width: 100vw;
+  background: var(--black2); z-index: 700;
+  transform: translateX(100%); transition: transform 0.5s cubic-bezier(0.76,0,0.24,1);
+  display: flex; flex-direction: column;
+  border-left: 1px solid rgba(201,168,76,0.15);
+}
+.cart-drawer.open { transform: translateX(0); }
+.cart-header {
+  padding: 28px 32px; border-bottom: 1px solid rgba(201,168,76,0.12);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.cart-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px; letter-spacing: 0.12em; color: var(--white);
+}
+.cart-close {
+  width: 36px; height: 36px; border: 1px solid rgba(201,168,76,0.25);
+  background: none; color: var(--gold); cursor: none;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; transition: all 0.3s;
+}
+.cart-close:hover { background: var(--gold); color: var(--black); }
+.cart-items { flex: 1; overflow-y: auto; padding: 24px 32px; }
+.cart-items::-webkit-scrollbar { width: 4px; }
+.cart-items::-webkit-scrollbar-track { background: transparent; }
+.cart-items::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.3); }
+.cart-empty {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; height: 100%; gap: 16px;
+  color: var(--gray); text-align: center;
+}
+.cart-empty svg { opacity: 0.3; }
+.cart-empty p { font-size: 13px; letter-spacing: 0.1em; }
+.cart-item {
+  display: flex; gap: 16px; padding: 20px 0;
+  border-bottom: 1px solid rgba(201,168,76,0.08);
+}
+.cart-item-img {
+  width: 72px; height: 88px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.cart-item-info { flex: 1; }
+.cart-item-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px; color: var(--white); margin-bottom: 4px;
+}
+.cart-item-material { font-size: 10px; letter-spacing: 0.15em; color: var(--gold); text-transform: uppercase; margin-bottom: 12px; }
+.cart-item-controls { display: flex; align-items: center; gap: 12px; }
+.qty-btn {
+  width: 28px; height: 28px; border: 1px solid rgba(201,168,76,0.25);
+  background: none; color: var(--cream); cursor: none;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; transition: all 0.3s;
+}
+.qty-btn:hover { border-color: var(--gold); color: var(--gold); }
+.qty-num { font-size: 14px; color: var(--cream); min-width: 20px; text-align: center; }
+.cart-item-price {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px; color: var(--cream); align-self: flex-start;
+}
+.cart-item-remove {
+  background: none; border: none; color: var(--gray2);
+  cursor: none; font-size: 11px; letter-spacing: 0.15em;
+  text-transform: uppercase; padding: 0; margin-top: 8px;
+  transition: color 0.3s;
+}
+.cart-item-remove:hover { color: #e05555; }
+.cart-footer {
+  padding: 24px 32px 32px;
+  border-top: 1px solid rgba(201,168,76,0.12);
+}
+.cart-subtotal {
+  display: flex; justify-content: space-between;
+  margin-bottom: 8px;
+}
+.cart-subtotal span:first-child { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gray); }
+.cart-subtotal span:last-child {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px; color: var(--gold);
+}
+.cart-note { font-size: 11px; color: var(--gray2); letter-spacing: 0.1em; margin-bottom: 20px; }
+.cart-checkout {
+  display: block; width: 100%; padding: 16px;
+  background: var(--gold); color: var(--black);
+  border: none; font-family: 'Montserrat', sans-serif;
+  font-size: 11px; font-weight: 500; letter-spacing: 0.25em;
+  text-transform: uppercase; cursor: none; transition: background 0.3s;
+  margin-bottom: 10px;
+}
+.cart-checkout:hover { background: var(--gold2); }
+.cart-continue {
+  display: block; width: 100%; padding: 14px;
+  background: transparent; color: var(--gray);
+  border: 1px solid rgba(201,168,76,0.15);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 11px; letter-spacing: 0.2em;
+  text-transform: uppercase; cursor: none; transition: all 0.3s;
+  text-align: center; text-decoration: none;
+}
+.cart-continue:hover { color: var(--gold); border-color: rgba(201,168,76,0.4); }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--black3); border: 1px solid rgba(201,168,76,0.3);
+  padding: 14px 28px; z-index: 9000;
+  display: flex; align-items: center; gap: 12px;
+  opacity: 0; transition: opacity 0.3s, transform 0.3s;
+  pointer-events: none; white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast-icon { color: var(--gold); font-size: 14px; }
+.toast-text { font-size: 12px; letter-spacing: 0.12em; color: var(--cream); }
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh; display: flex; align-items: flex-end;
+  position: relative; overflow: hidden; padding: 0 0 80px 0;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(10,10,10,0.3) 0%, rgba(10,10,10,0.7) 60%, rgba(10,10,10,0.95) 100%),
+    repeating-linear-gradient(45deg, transparent, transparent 2px, rgba(201,168,76,0.02) 2px, rgba(201,168,76,0.02) 4px);
+}
+.hero-shapes { position: absolute; inset: 0; pointer-events: none; }
+.shape { position: absolute; border: 1px solid rgba(201,168,76,0.12); }
+.shape-1 { width: 600px; height: 600px; right: -100px; top: -100px; border-radius: 50%; animation: rotateShape 30s linear infinite; }
+.shape-2 { width: 400px; height: 400px; right: 80px; top: 80px; border-radius: 50%; border-color: rgba(201,168,76,0.08); animation: rotateShape 20s linear infinite reverse; }
+.shape-3 { width: 1px; height: 100vh; left: 42%; top: 0; background: linear-gradient(to bottom, transparent, rgba(201,168,76,0.15) 40%, transparent); border: none; }
+@keyframes rotateShape { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.hero-bg-text {
+  position: absolute; right: -20px; top: 50%; transform: translateY(-50%);
+  font-family: 'Bebas Neue', sans-serif; font-size: clamp(180px, 22vw, 320px);
+  color: transparent; -webkit-text-stroke: 1px rgba(201,168,76,0.07);
+  line-height: 1; pointer-events: none; letter-spacing: -0.02em; white-space: nowrap;
+}
+.hero-content { position: relative; z-index: 2; padding: 0 48px; max-width: 900px; }
+.hero-eyebrow {
+  display: flex; align-items: center; gap: 16px;
+  font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold);
+  margin-bottom: 24px; opacity: 0; animation: fadeUp 0.8s ease 0.2s forwards;
+}
+.hero-eyebrow::before { content: ''; display: block; width: 40px; height: 1px; background: var(--gold); }
+.hero-title {
+  font-family: 'Bebas Neue', sans-serif; font-size: clamp(72px, 11vw, 160px);
+  line-height: 0.92; letter-spacing: 0.02em; color: var(--white);
+  margin-bottom: 32px; opacity: 0; animation: fadeUp 0.9s ease 0.4s forwards;
+}
+.hero-title em { font-style: italic; font-family: 'Cormorant Garamond', serif; color: var(--gold); font-weight: 300; font-size: 0.85em; letter-spacing: 0.04em; }
+.hero-desc { font-size: 14px; letter-spacing: 0.08em; line-height: 1.8; color: var(--gray); max-width: 420px; margin-bottom: 48px; opacity: 0; animation: fadeUp 0.9s ease 0.6s forwards; }
+.hero-actions { display: flex; gap: 20px; align-items: center; opacity: 0; animation: fadeUp 0.9s ease 0.8s forwards; }
+.btn-primary {
+  display: inline-block; padding: 16px 40px;
+  background: var(--gold); color: var(--black);
+  font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 500;
+  letter-spacing: 0.25em; text-transform: uppercase; text-decoration: none;
+  transition: all 0.3s; position: relative; overflow: hidden;
+}
+.btn-primary::after { content: ''; position: absolute; inset: 0; background: rgba(255,255,255,0.15); transform: translateX(-100%); transition: transform 0.4s; }
+.btn-primary:hover { background: var(--gold2); transform: translateY(-2px); }
+.btn-primary:hover::after { transform: translateX(0); }
+.btn-ghost { display: inline-flex; align-items: center; gap: 12px; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--cream); text-decoration: none; transition: color 0.3s; }
+.btn-ghost svg { transition: transform 0.3s; }
+.btn-ghost:hover { color: var(--gold); }
+.btn-ghost:hover svg { transform: translateX(4px); }
+.hero-scroll {
+  position: absolute; right: 48px; bottom: 80px;
+  display: flex; flex-direction: column; align-items: center; gap: 12px; z-index: 2;
+  opacity: 0; animation: fadeUp 1s ease 1.2s forwards;
+}
+.scroll-line { width: 1px; height: 60px; background: linear-gradient(to bottom, var(--gold), transparent); animation: scrollLine 1.5s ease infinite; }
+.scroll-text { writing-mode: vertical-rl; font-size: 9px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); opacity: 0.7; }
+@keyframes scrollLine { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform: scaleY(1); transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── MARQUEE ── */
+.marquee-strip { background: var(--gold); padding: 14px 0; overflow: hidden; position: relative; }
+.marquee-track { display: flex; animation: marquee 20s linear infinite; white-space: nowrap; }
+.marquee-item { display: inline-flex; align-items: center; gap: 32px; padding-right: 60px; font-family: 'Bebas Neue', sans-serif; font-size: 15px; letter-spacing: 0.2em; color: var(--black); }
+.marquee-dot { width: 4px; height: 4px; background: rgba(0,0,0,0.4); border-radius: 50%; flex-shrink: 0; }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* ── SECTION COMMON ── */
+section { position: relative; }
+.section-label { font-size: 10px; letter-spacing: 0.4em; text-transform: uppercase; color: var(--gold); margin-bottom: 16px; display: flex; align-items: center; gap: 16px; }
+.section-label::before { content: ''; width: 30px; height: 1px; background: var(--gold); flex-shrink: 0; }
+
+/* ── CATEGORIES ── */
+.categories { padding: 100px 48px; background: var(--black2); }
+.categories-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 64px; }
+.categories-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(44px, 6vw, 80px); line-height: 0.95; color: var(--white); letter-spacing: 0.02em; }
+.categories-title em { display: block; font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 300; color: var(--gold); font-size: 0.65em; }
+.view-all { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); text-decoration: none; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid rgba(201,168,76,0.3); padding-bottom: 4px; transition: all 0.3s; flex-shrink: 0; }
+.view-all:hover { color: var(--gold2); border-color: var(--gold2); }
+.categories-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr; grid-template-rows: 360px 280px; gap: 16px; }
+.cat-card { position: relative; overflow: hidden; background: var(--black3); cursor: none; }
+.cat-card:first-child { grid-row: 1 / 3; }
+.cat-bg { position: absolute; inset: 0; background-size: cover; background-position: center; transition: transform 0.8s cubic-bezier(0.25,0.46,0.45,0.94); filter: brightness(0.55) saturate(0.8); }
+.cat-card:hover .cat-bg { transform: scale(1.06); }
+.cat-watches .cat-bg { background-color: #1c1408; background-image: repeating-linear-gradient(45deg, rgba(201,168,76,0.04) 0px, rgba(201,168,76,0.04) 1px, transparent 1px, transparent 12px), repeating-linear-gradient(-45deg, rgba(201,168,76,0.04) 0px, rgba(201,168,76,0.04) 1px, transparent 1px, transparent 12px); }
+.cat-bags .cat-bg { background-color: #140d05; background-image: repeating-linear-gradient(0deg, rgba(201,168,76,0.05) 0px, rgba(201,168,76,0.05) 1px, transparent 1px, transparent 16px), repeating-linear-gradient(90deg, rgba(201,168,76,0.05) 0px, rgba(201,168,76,0.05) 1px, transparent 1px, transparent 16px); }
+.cat-shoes .cat-bg { background-color: #0f0f0f; background-image: radial-gradient(circle at 30% 50%, rgba(201,168,76,0.06) 0%, transparent 60%); }
+.cat-accessories .cat-bg { background-color: #18120a; background-image: repeating-linear-gradient(30deg, rgba(201,168,76,0.04) 0px, rgba(201,168,76,0.04) 1px, transparent 1px, transparent 10px); }
+.cat-belts .cat-bg { background-color: #121212; background-image: linear-gradient(135deg, rgba(201,168,76,0.05) 25%, transparent 25%), linear-gradient(-135deg, rgba(201,168,76,0.05) 25%, transparent 25%); background-size: 20px 20px; }
+.cat-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.1) 60%); }
+.cat-icon { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.12; transition: opacity 0.4s; }
+.cat-card:hover .cat-icon { opacity: 0.06; }
+.cat-icon svg { width: 120px; height: 120px; fill: var(--gold); }
+.cat-card:first-child .cat-icon svg { width: 200px; height: 200px; }
+.cat-content { position: absolute; bottom: 0; left: 0; right: 0; padding: 32px; z-index: 2; }
+.cat-name { font-family: 'Bebas Neue', sans-serif; font-size: 32px; letter-spacing: 0.08em; color: var(--white); margin-bottom: 6px; transition: color 0.3s; }
+.cat-card:first-child .cat-name { font-size: 48px; }
+.cat-card:hover .cat-name { color: var(--gold); }
+.cat-count { font-size: 11px; letter-spacing: 0.2em; color: var(--gold); text-transform: uppercase; }
+.cat-arrow { position: absolute; top: 28px; right: 28px; width: 40px; height: 40px; border: 1px solid rgba(201,168,76,0.3); display: flex; align-items: center; justify-content: center; opacity: 0; transform: translateY(8px); transition: all 0.3s; }
+.cat-card:hover .cat-arrow { opacity: 1; transform: translateY(0); }
+
+/* ── PRODUCTS ── */
+.products { padding: 100px 48px; background: var(--black); }
+.products-header { text-align: center; margin-bottom: 72px; }
+.products-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(48px, 7vw, 96px); letter-spacing: 0.04em; color: var(--white); line-height: 0.95; margin-bottom: 20px; }
+.products-title span { color: var(--gold); }
+.products-subtitle { font-size: 13px; letter-spacing: 0.08em; color: var(--gray); max-width: 400px; margin: 0 auto; line-height: 1.8; }
+.products-filter { display: flex; justify-content: center; gap: 4px; margin-bottom: 56px; flex-wrap: wrap; }
+.filter-btn { padding: 9px 22px; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; background: transparent; border: 1px solid var(--gray2); color: var(--gray); cursor: none; transition: all 0.3s; font-family: 'Montserrat', sans-serif; font-weight: 400; }
+.filter-btn:hover, .filter-btn.active { background: var(--gold); border-color: var(--gold); color: var(--black); }
+.products-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.product-card { position: relative; cursor: none; }
+.product-card[style*="display: none"] { display: none !important; }
+.product-img { position: relative; aspect-ratio: 3/4; overflow: hidden; background: var(--black3); margin-bottom: 20px; }
+.product-img-inner { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; transition: transform 0.7s cubic-bezier(0.25,0.46,0.45,0.94); }
+.product-card:hover .product-img-inner { transform: scale(1.05); }
+.p1 .product-img-inner { background: linear-gradient(135deg, #1a1208, #2a1e0e); }
+.p2 .product-img-inner { background: linear-gradient(135deg, #0e0e0e, #1c1208); }
+.p3 .product-img-inner { background: linear-gradient(135deg, #14100a, #221a0e); }
+.p4 .product-img-inner { background: linear-gradient(135deg, #0f0f0f, #181208); }
+.p5 .product-img-inner { background: linear-gradient(135deg, #1a1000, #2a1800); }
+.p6 .product-img-inner { background: linear-gradient(135deg, #0a0a0a, #1a100a); }
+.p7 .product-img-inner { background: linear-gradient(135deg, #120e08, #1e1610); }
+.p8 .product-img-inner { background: linear-gradient(135deg, #0e0e0e, #181412); }
+.product-img-icon { opacity: 0.15; }
+.product-img-icon svg { width: 80px; height: 80px; fill: var(--gold); }
+.product-badge { position: absolute; top: 16px; left: 16px; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; padding: 5px 12px; background: var(--gold); color: var(--black); font-weight: 500; font-family: 'Montserrat', sans-serif; }
+.product-badge.sale { background: #8b1a1a; color: #f5c5c5; }
+.product-wishlist {
+  position: absolute; top: 16px; right: 16px;
+  width: 34px; height: 34px; border: 1px solid rgba(201,168,76,0.2);
+  background: rgba(10,10,10,0.6); color: var(--gray);
+  display: flex; align-items: center; justify-content: center;
+  cursor: none; transition: all 0.3s; font-size: 14px; opacity: 0;
+  transform: translateY(-8px);
+}
+.product-card:hover .product-wishlist { opacity: 1; transform: translateY(0); }
+.product-wishlist.active { color: #e05555; border-color: #e05555; }
+.product-wishlist:hover { color: #e05555; border-color: #e05555; }
+.product-actions { position: absolute; bottom: 0; left: 0; right: 0; padding: 12px; display: flex; gap: 8px; transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.25,0.46,0.45,0.94); }
+.product-card:hover .product-actions { transform: translateY(0); }
+.action-btn { flex: 1; padding: 11px; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; background: var(--black); color: var(--cream); border: 1px solid rgba(201,168,76,0.3); cursor: none; font-family: 'Montserrat', sans-serif; transition: all 0.3s; }
+.action-btn.primary { background: var(--gold); color: var(--black); border-color: var(--gold); flex: 2; }
+.action-btn:hover { background: var(--gold2); color: var(--black); border-color: var(--gold2); }
+.product-name { font-family: 'Cormorant Garamond', serif; font-size: 19px; font-weight: 400; color: var(--white); letter-spacing: 0.04em; margin-bottom: 6px; line-height: 1.3; }
+.product-meta { display: flex; justify-content: space-between; align-items: center; }
+.product-material { font-size: 10px; letter-spacing: 0.2em; color: var(--gold); text-transform: uppercase; }
+.product-price { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 300; color: var(--cream); letter-spacing: 0.05em; }
+
+/* ── CRAFT ── */
+.craft { padding: 120px 0; background: var(--black2); overflow: hidden; }
+.craft-inner { display: grid; grid-template-columns: 1fr 1fr; min-height: 500px; }
+.craft-visual { position: relative; background: var(--black3); overflow: hidden; }
+.craft-pattern { position: absolute; inset: 0; background-image: linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px); background-size: 40px 40px; }
+.craft-circle { position: absolute; border: 1px solid rgba(201,168,76,0.15); border-radius: 50%; }
+.craft-c1 { width: 400px; height: 400px; top: 50%; left: 50%; transform: translate(-50%,-50%); animation: rotateShape 25s linear infinite; }
+.craft-c2 { width: 260px; height: 260px; top: 50%; left: 50%; transform: translate(-50%,-50%); animation: rotateShape 18s linear infinite reverse; }
+.craft-c3 { width: 120px; height: 120px; top: 50%; left: 50%; transform: translate(-50%,-50%); background: rgba(201,168,76,0.05); }
+.craft-center-icon { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+.craft-center-icon svg { width: 60px; height: 60px; stroke: var(--gold); fill: none; stroke-width: 1; }
+.craft-stats { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.stat-item { position: absolute; text-align: center; }
+.stat-item:nth-child(1) { top: 15%; left: 50%; transform: translateX(-50%); }
+.stat-item:nth-child(2) { top: 50%; right: 12%; transform: translateY(-50%); }
+.stat-item:nth-child(3) { bottom: 15%; left: 50%; transform: translateX(-50%); }
+.stat-item:nth-child(4) { top: 50%; left: 12%; transform: translateY(-50%); }
+.stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 36px; color: var(--gold); line-height: 1; letter-spacing: 0.05em; }
+.stat-label { font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gray); margin-top: 4px; }
+.craft-text { padding: 80px 72px; display: flex; flex-direction: column; justify-content: center; }
+.craft-heading { font-family: 'Bebas Neue', sans-serif; font-size: clamp(44px, 5vw, 72px); line-height: 0.95; letter-spacing: 0.03em; color: var(--white); margin-bottom: 32px; }
+.craft-heading em { display: block; font-family: 'Cormorant Garamond', serif; font-style: italic; color: var(--gold); font-size: 0.9em; letter-spacing: 0.06em; font-weight: 300; }
+.craft-body { font-size: 14px; line-height: 1.9; color: var(--gray); letter-spacing: 0.04em; margin-bottom: 48px; }
+.craft-features { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 48px; }
+.craft-feature { padding: 20px; border: 1px solid rgba(201,168,76,0.12); transition: border-color 0.3s; }
+.craft-feature:hover { border-color: rgba(201,168,76,0.35); }
+.cf-icon { color: var(--gold); font-size: 20px; margin-bottom: 10px; display: block; }
+.cf-title { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--white); margin-bottom: 6px; font-weight: 400; }
+.cf-desc { font-size: 12px; color: var(--gray); line-height: 1.6; letter-spacing: 0.03em; }
+
+/* ── TESTIMONIALS ── */
+.testimonials { padding: 100px 48px; background: var(--black); overflow: hidden; }
+.test-header { text-align: center; margin-bottom: 64px; }
+.test-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(44px, 6vw, 80px); letter-spacing: 0.04em; color: var(--white); margin-bottom: 8px; }
+.test-title span { color: var(--gold); }
+.test-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.test-card { padding: 40px; border: 1px solid rgba(201,168,76,0.1); background: var(--black2); position: relative; transition: border-color 0.3s, transform 0.3s; }
+.test-card:hover { border-color: rgba(201,168,76,0.3); transform: translateY(-4px); }
+.test-quote { position: absolute; top: -20px; left: 32px; font-family: 'Cormorant Garamond', serif; font-size: 80px; color: var(--gold); line-height: 1; opacity: 0.4; }
+.test-stars { display: flex; gap: 4px; margin-bottom: 24px; }
+.star { width: 10px; height: 10px; fill: var(--gold); }
+.test-text { font-family: 'Cormorant Garamond', serif; font-size: 17px; line-height: 1.7; color: var(--cream); font-style: italic; margin-bottom: 28px; letter-spacing: 0.03em; }
+.test-author { display: flex; align-items: center; gap: 14px; }
+.test-avatar { width: 42px; height: 42px; border-radius: 50%; background: var(--black3); border: 1px solid rgba(201,168,76,0.25); display: flex; align-items: center; justify-content: center; font-family: 'Bebas Neue', sans-serif; font-size: 14px; color: var(--gold); letter-spacing: 0.1em; }
+.test-name { font-size: 12px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--white); margin-bottom: 3px; }
+.test-location { font-size: 11px; color: var(--gold); letter-spacing: 0.1em; }
+
+/* ── NEWSLETTER ── */
+.newsletter { padding: 100px 48px; background: var(--black3); text-align: center; position: relative; overflow: hidden; }
+.nl-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 100%, rgba(201,168,76,0.06) 0%, transparent 65%); pointer-events: none; }
+.nl-line { display: flex; align-items: center; justify-content: center; gap: 20px; margin-bottom: 24px; }
+.nl-line-bar { width: 60px; height: 1px; background: var(--gold); opacity: 0.4; }
+.nl-eyebrow { font-size: 10px; letter-spacing: 0.4em; text-transform: uppercase; color: var(--gold); }
+.nl-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(44px, 7vw, 96px); letter-spacing: 0.04em; color: var(--white); line-height: 0.95; margin-bottom: 20px; }
+.nl-title em { font-family: 'Cormorant Garamond', serif; font-style: italic; color: var(--gold); font-weight: 300; }
+.nl-sub { font-size: 13px; letter-spacing: 0.06em; color: var(--gray); margin-bottom: 48px; line-height: 1.7; }
+.nl-form { display: flex; max-width: 480px; margin: 0 auto; }
+.nl-input { flex: 1; padding: 16px 24px; background: rgba(255,255,255,0.04); border: 1px solid rgba(201,168,76,0.2); border-right: none; color: var(--cream); font-family: 'Montserrat', sans-serif; font-size: 13px; letter-spacing: 0.06em; outline: none; transition: border-color 0.3s; }
+.nl-input::placeholder { color: var(--gray2); }
+.nl-input:focus { border-color: rgba(201,168,76,0.5); }
+.nl-btn { padding: 16px 28px; background: var(--gold); color: var(--black); border: none; font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; cursor: none; transition: background 0.3s; white-space: nowrap; }
+.nl-btn:hover { background: var(--gold2); }
+
+/* ── FOOTER ── */
+footer { background: var(--black); border-top: 1px solid rgba(201,168,76,0.1); padding: 72px 48px 40px; }
+.footer-top { display: grid; grid-template-columns: 1.8fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 64px; }
+.footer-brand-logo { font-family: 'Bebas Neue', sans-serif; font-size: 32px; letter-spacing: 0.18em; color: var(--white); margin-bottom: 20px; }
+.footer-brand-logo span { color: var(--gold); }
+.footer-tagline { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 15px; color: var(--gold); letter-spacing: 0.08em; margin-bottom: 20px; line-height: 1.5; }
+.footer-about { font-size: 12px; line-height: 1.8; color: var(--gray); letter-spacing: 0.04em; margin-bottom: 28px; }
+.social-links { display: flex; gap: 12px; }
+.social-link { width: 38px; height: 38px; border: 1px solid rgba(201,168,76,0.2); display: flex; align-items: center; justify-content: center; color: var(--gold); text-decoration: none; font-size: 14px; transition: all 0.3s; }
+.social-link:hover { background: var(--gold); color: var(--black); border-color: var(--gold); }
+.footer-col-title { font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold); margin-bottom: 24px; font-weight: 500; }
+.footer-links { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.footer-links a { font-size: 13px; color: var(--gray); text-decoration: none; letter-spacing: 0.06em; transition: color 0.3s; display: flex; align-items: center; gap: 8px; }
+.footer-links a::before { content: ''; width: 14px; height: 1px; background: var(--gold); opacity: 0; transition: opacity 0.3s, width 0.3s; flex-shrink: 0; }
+.footer-links a:hover { color: var(--gold); }
+.footer-links a:hover::before { opacity: 1; }
+.footer-bottom { border-top: 1px solid rgba(201,168,76,0.1); padding-top: 32px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+.footer-copy { font-size: 11px; color: var(--gray2); letter-spacing: 0.12em; }
+.footer-copy span { color: var(--gold); }
+.footer-legal { display: flex; gap: 24px; }
+.footer-legal a { font-size: 11px; color: var(--gray2); text-decoration: none; letter-spacing: 0.1em; transition: color 0.3s; }
+.footer-legal a:hover { color: var(--gold); }
+
+/* ── SCROLL REVEAL ── */
+.reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+
+/* ── PRODUCT MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+  z-index: 800; opacity: 0; pointer-events: none;
+  transition: opacity 0.4s; display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--black2); max-width: 760px; width: 100%;
+  border: 1px solid rgba(201,168,76,0.15);
+  transform: translateY(30px) scale(0.97);
+  transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  position: relative; max-height: 90vh; overflow-y: auto;
+}
+.modal-overlay.open .modal { transform: translateY(0) scale(1); }
+.modal-close {
+  position: absolute; top: 20px; right: 20px;
+  width: 36px; height: 36px; border: 1px solid rgba(201,168,76,0.25);
+  background: none; color: var(--gold); cursor: none;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; transition: all 0.3s; z-index: 10;
+}
+.modal-close:hover { background: var(--gold); color: var(--black); }
+.modal-inner { display: grid; grid-template-columns: 1fr 1fr; }
+.modal-img { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; }
+.modal-details { padding: 40px 36px; display: flex; flex-direction: column; justify-content: center; }
+.modal-category { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; }
+.modal-name { font-family: 'Cormorant Garamond', serif; font-size: 28px; color: var(--white); margin-bottom: 8px; line-height: 1.2; }
+.modal-price { font-family: 'Cormorant Garamond', serif; font-size: 26px; color: var(--gold); margin-bottom: 20px; }
+.modal-desc { font-size: 13px; line-height: 1.8; color: var(--gray); letter-spacing: 0.04em; margin-bottom: 24px; }
+.modal-specs { margin-bottom: 28px; }
+.modal-spec { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(201,168,76,0.08); }
+.modal-spec span:first-child { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gray2); }
+.modal-spec span:last-child { font-size: 12px; color: var(--cream); letter-spacing: 0.08em; }
+.modal-size-label { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gray); margin-bottom: 12px; }
+.modal-sizes { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+.size-btn { padding: 7px 14px; border: 1px solid var(--gray2); background: none; color: var(--gray); font-family: 'Montserrat', sans-serif; font-size: 11px; letter-spacing: 0.1em; cursor: none; transition: all 0.3s; }
+.size-btn:hover, .size-btn.active { border-color: var(--gold); color: var(--gold); }
+.modal-add {
+  display: block; width: 100%; padding: 15px;
+  background: var(--gold); color: var(--black); border: none;
+  font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 500;
+  letter-spacing: 0.25em; text-transform: uppercase; cursor: none;
+  transition: background 0.3s; margin-bottom: 10px;
+}
+.modal-add:hover { background: var(--gold2); }
+.modal-wishlist-btn {
+  display: block; width: 100%; padding: 13px;
+  background: transparent; color: var(--gray);
+  border: 1px solid rgba(201,168,76,0.15);
+  font-family: 'Montserrat', sans-serif; font-size: 11px;
+  letter-spacing: 0.2em; text-transform: uppercase; cursor: none;
+  transition: all 0.3s;
+}
+.modal-wishlist-btn:hover { color: var(--gold); border-color: rgba(201,168,76,0.4); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 1100px) {
+  .products-grid { grid-template-columns: repeat(2, 1fr); }
+  .categories-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+  .cat-card:first-child { grid-row: auto; }
+  .footer-top { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 768px) {
+  nav { padding: 0 24px; }
+  .nav-links { display: none; }
+  .nav-cta { display: none; }
+  .hamburger { display: flex; }
+  .hero-content { padding: 0 24px; }
+  .hero-scroll { display: none; }
+  .categories, .products, .testimonials, .newsletter { padding: 72px 24px; }
+  .categories-grid { grid-template-columns: 1fr; }
+  .products-grid { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .test-grid { grid-template-columns: 1fr; }
+  .craft-inner { grid-template-columns: 1fr; }
+  .craft-visual { min-height: 300px; }
+  .craft-text { padding: 48px 24px; }
+  .footer-top { grid-template-columns: 1fr; gap: 32px; }
+  footer { padding: 48px 24px 32px; }
+  .footer-bottom { flex-direction: column; text-align: center; }
+  .nl-form { flex-direction: column; }
+  .nl-input { border-right: 1px solid rgba(201,168,76,0.2); border-bottom: none; }
+  .modal-inner { grid-template-columns: 1fr; }
+  .modal-img { min-height: 220px; }
+  .cart-drawer { width: 100vw; }
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon">✦</span>
+  <span class="toast-text" id="toastText"></span>
+</div>
+
+<!-- CART OVERLAY & DRAWER -->
+<div class="cart-overlay" id="cartOverlay"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-header">
+    <div class="cart-title">Your Cart</div>
+    <button class="cart-close" id="cartClose">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty" id="cartEmpty">
+      <svg width="48" height="48" fill="none" stroke="#c9a84c" stroke-width="1" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      <p>Your cart is empty</p>
+    </div>
+  </div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-subtotal">
+      <span>Subtotal</span>
+      <span id="cartTotal">$0</span>
+    </div>
+    <div class="cart-note">Shipping & taxes calculated at checkout</div>
+    <button class="cart-checkout" onclick="checkout()">Proceed to Checkout</button>
+    <a href="#shop" class="cart-continue" onclick="closeCart()">Continue Shopping</a>
+  </div>
+</div>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#collections" onclick="closeMobile()">Collections</a>
+  <a href="#craft" onclick="closeMobile()">Craft</a>
+  <a href="#shop" onclick="closeMobile()">Shop</a>
+  <a href="#about" onclick="closeMobile()">About</a>
+  <a href="#contact" onclick="closeMobile()">Contact</a>
+  <a href="#shop" class="mobile-cta" onclick="closeMobile()">Shop Now</a>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-inner">
+      <div class="modal-img" id="modalImg"></div>
+      <div class="modal-details" id="modalDetails"></div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">VELT<span>O</span>RO</a>
+  <div class="nav-links">
+    <a href="#collections">Collections</a>
+    <a href="#craft">Craft</a>
+    <a href="#shop">Shop</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <div class="nav-right">
+    <button class="cart-btn" onclick="openCart()" id="cartBtn">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      Cart
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+    <a href="#shop" class="nav-cta">Shop Now</a>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-shapes">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+  </div>
+  <div class="hero-bg-text">LEATHER</div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Handcrafted Excellence Since 1998</div>
+    <h1 class="hero-title">WEAR THE<br><em>Art of</em><br>CRAFT</h1>
+    <p class="hero-desc">Every stitch tells a story. Every piece is a statement. Premium leather accessories crafted for those who refuse to compromise.</p>
+    <div class="hero-actions">
+      <a href="#shop" class="btn-primary">Explore Collection</a>
+      <a href="#craft" class="btn-ghost">
+        Our Story
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 10h12M10 4l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span class="scroll-text">Scroll</span>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-strip">
+  <div class="marquee-track">
+    <div class="marquee-item">Premium Leather<span class="marquee-dot"></span>Handcrafted<span class="marquee-dot"></span>Luxury Watches<span class="marquee-dot"></span>Artisan Bags<span class="marquee-dot"></span>Italian Leather<span class="marquee-dot"></span>Bespoke Footwear<span class="marquee-dot"></span>Free Shipping Over $200<span class="marquee-dot"></span>New Collection Arriving<span class="marquee-dot"></span></div>
+    <div class="marquee-item" aria-hidden="true">Premium Leather<span class="marquee-dot"></span>Handcrafted<span class="marquee-dot"></span>Luxury Watches<span class="marquee-dot"></span>Artisan Bags<span class="marquee-dot"></span>Italian Leather<span class="marquee-dot"></span>Bespoke Footwear<span class="marquee-dot"></span>Free Shipping Over $200<span class="marquee-dot"></span>New Collection Arriving<span class="marquee-dot"></span></div>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<section class="categories" id="collections">
+  <div class="categories-header reveal">
+    <div>
+      <div class="section-label">Shop by Category</div>
+      <h2 class="categories-title">Our<br><em>Collections</em></h2>
+    </div>
+    <a href="#shop" class="view-all">View All →</a>
+  </div>
+  <div class="categories-grid reveal">
+    <div class="cat-card cat-watches" onclick="filterByCategory('watches')">
+      <div class="cat-bg"></div>
+      <div class="cat-overlay"></div>
+      <div class="cat-icon">
+        <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke-width="2"/><circle cx="50" cy="50" r="28"/><line x1="50" y1="28" x2="50" y2="50" stroke-width="3" stroke-linecap="round"/><line x1="50" y1="50" x2="64" y2="58" stroke-width="2" stroke-linecap="round"/><rect x="36" y="10" width="28" height="8" rx="4"/><rect x="36" y="82" width="28" height="8" rx="4"/></svg>
+      </div>
+      <div class="cat-arrow"><svg width="16" height="16" fill="none" stroke="#c9a84c" stroke-width="1.5"><path d="M3 8h10M8 3l5 5-5 5"/></svg></div>
+      <div class="cat-content">
+        <div class="cat-name">Watches</div>
+        <div class="cat-count">24 Pieces</div>
+      </div>
+    </div>
+    <div class="cat-card cat-bags" onclick="filterByCategory('bags')">
+      <div class="cat-bg"></div>
+      <div class="cat-overlay"></div>
+      <div class="cat-icon">
+        <svg viewBox="0 0 100 100"><rect x="15" y="35" width="70" height="52" rx="6" fill="none" stroke-width="2"/><path d="M35 35V28a15 15 0 0130 0v7" fill="none" stroke-width="2"/><line x1="15" y1="55" x2="85" y2="55" stroke-width="1.5"/></svg>
+      </div>
+      <div class="cat-arrow"><svg width="16" height="16" fill="none" stroke="#c9a84c" stroke-width="1.5"><path d="M3 8h10M8 3l5 5-5 5"/></svg></div>
+      <div class="cat-content">
+        <div class="cat-name">Bags</div>
+        <div class="cat-count">18 Pieces</div>
+      </div>
+    </div>
+    <div class="cat-card cat-shoes" onclick="filterByCategory('shoes')">
+      <div class="cat-bg"></div>
+      <div class="cat-overlay"></div>
+      <div class="cat-icon">
+        <svg viewBox="0 0 100 100"><path d="M10 65 Q20 40 50 38 Q70 36 88 52 L90 65 Q70 72 10 70Z" fill="none" stroke-width="2"/><path d="M10 65 Q20 72 90 65" fill="none" stroke-width="1.5"/></svg>
+      </div>
+      <div class="cat-arrow"><svg width="16" height="16" fill="none" stroke="#c9a84c" stroke-width="1.5"><path d="M3 8h10M8 3l5 5-5 5"/></svg></div>
+      <div class="cat-content">
+        <div class="cat-name">Shoes</div>
+        <div class="cat-count">32 Pieces</div>
+      </div>
+    </div>
+    <div class="cat-card cat-accessories" onclick="filterByCategory('accessories')">
+      <div class="cat-bg"></div>
+      <div class="cat-overlay"></div>
+      <div class="cat-icon">
+        <svg viewBox="0 0 100 100"><rect x="20" y="40" width="60" height="20" rx="10" fill="none" stroke-width="2"/><line x1="20" y1="50" x2="35" y2="50" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="50" r="6" fill="none" stroke-width="2"/></svg>
+      </div>
+      <div class="cat-arrow"><svg width="16" height="16" fill="none" stroke="#c9a84c" stroke-width="1.5"><path d="M3 8h10M8 3l5 5-5 5"/></svg></div>
+      <div class="cat-content">
+        <div class="cat-name">Belts</div>
+        <div class="cat-count">16 Pieces</div>
+      </div>
+    </div>
+    <div class="cat-card cat-belts" onclick="filterByCategory('accessories')">
+      <div class="cat-bg"></div>
+      <div class="cat-overlay"></div>
+      <div class="cat-icon">
+        <svg viewBox="0 0 100 100"><rect x="12" y="30" width="64" height="42" rx="5" fill="none" stroke-width="2"/><rect x="60" y="42" width="28" height="18" rx="5" fill="none" stroke-width="2"/><circle cx="72" cy="51" r="3"/><line x1="12" y1="45" x2="60" y2="45" stroke-width="1.5"/></svg>
+      </div>
+      <div class="cat-arrow"><svg width="16" height="16" fill="none" stroke="#c9a84c" stroke-width="1.5"><path d="M3 8h10M8 3l5 5-5 5"/></svg></div>
+      <div class="cat-content">
+        <div class="cat-name">Wallets</div>
+        <div class="cat-count">20 Pieces</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="products" id="shop">
+  <div class="products-header reveal">
+    <div class="section-label" style="justify-content:center">New Arrivals</div>
+    <h2 class="products-title">FEATURED <span>PIECES</span></h2>
+    <p class="products-subtitle">Each item is individually crafted from full-grain leather, aged to perfection and built to outlast trends.</p>
+  </div>
+  <div class="products-filter reveal">
+    <button class="filter-btn active" onclick="filterProducts(this,'all')">All</button>
+    <button class="filter-btn" onclick="filterProducts(this,'watches')">Watches</button>
+    <button class="filter-btn" onclick="filterProducts(this,'bags')">Bags</button>
+    <button class="filter-btn" onclick="filterProducts(this,'shoes')">Shoes</button>
+    <button class="filter-btn" onclick="filterProducts(this,'accessories')">Accessories</button>
+  </div>
+  <div class="products-grid reveal" id="productGrid"></div>
+</section>
+
+<!-- CRAFT / ABOUT -->
+<section class="craft" id="craft">
+  <div class="craft-inner">
+    <div class="craft-visual">
+      <div class="craft-pattern"></div>
+      <div class="craft-circle craft-c1"></div>
+      <div class="craft-circle craft-c2"></div>
+      <div class="craft-circle craft-c3"></div>
+      <div class="craft-center-icon">
+        <svg viewBox="0 0 80 80" width="80" height="80">
+          <circle cx="40" cy="40" r="30" stroke="#c9a84c" stroke-width="1" fill="none"/>
+          <path d="M20 40 Q30 20 40 40 Q50 60 60 40" stroke="#c9a84c" stroke-width="1.5" fill="none"/>
+          <circle cx="40" cy="40" r="3" fill="#c9a84c"/>
+        </svg>
+      </div>
+      <div class="craft-stats">
+        <div class="stat-item"><div class="stat-num" data-target="26">0</div><div class="stat-label">Years of Craft</div></div>
+        <div class="stat-item"><div class="stat-num" data-target="4000">0</div><div class="stat-label">Happy Clients</div></div>
+        <div class="stat-item"><div class="stat-num" data-target="110">0</div><div class="stat-label">Unique Designs</div></div>
+        <div class="stat-item"><div class="stat-num" data-target="18">0</div><div class="stat-label">Countries Shipped</div></div>
+      </div>
+    </div>
+    <div class="craft-text" id="about">
+      <div class="section-label">Our Philosophy</div>
+      <h2 class="craft-heading">Born from<br><em>Pure Craft</em></h2>
+      <p class="craft-body">We believe luxury is not a price tag — it is an unwavering commitment to quality. Every piece from Veltoro is hand-stitched, hand-dyed, and inspected by our master artisans before it reaches you. We source only the finest full-grain leather from heritage tanneries in Italy and Argentina.</p>
+      <div class="craft-features">
+        <div class="craft-feature"><span class="cf-icon">◈</span><div class="cf-title">Full-Grain Leather</div><div class="cf-desc">The highest quality hide, aged and tanned for superior durability.</div></div>
+        <div class="craft-feature"><span class="cf-icon">✦</span><div class="cf-title">Hand-Stitched</div><div class="cf-desc">Every seam is carefully hand-sewn using waxed linen thread.</div></div>
+        <div class="craft-feature"><span class="cf-icon">◉</span><div class="cf-title">Lifetime Repair</div><div class="cf-desc">We stand behind our craft with lifetime repair guarantee.</div></div>
+        <div class="craft-feature"><span class="cf-icon">⬡</span><div class="cf-title">Ethically Sourced</div><div class="cf-desc">Traceable supply chains and sustainable tanning processes.</div></div>
+      </div>
+      <a href="#contact" class="btn-primary" style="display:inline-block">Discover Our Process</a>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="test-header reveal">
+    <div class="section-label" style="justify-content:center">Client Voices</div>
+    <h2 class="test-title">WORN BY THE <span>FINEST</span></h2>
+  </div>
+  <div class="test-grid reveal">
+    <div class="test-card">
+      <div class="test-quote">"</div>
+      <div class="test-stars">
+        <svg class="star" viewBox="0 0 10 10"><path d="M5 0l1.2 3.8H10L6.9 6.1l1.2 3.9L5 7.6 1.9 10l1.2-3.9L0 3.8h3.8z"/></svg>
+        <svg class="star" viewBox="0 0 10 10"><path d="M5 0l1.2 3.8H10L6.9 6.1l1.2 3.9L5 7.6 1.9 10l1.2-3.9L0 3.8h3.8z"/></svg>
+        <svg class="star" viewBox="0 0 10 10"><path d="M5 0l1.2 3.8H10L6.9 6.1l1.2 3.9L5 7.6 1.9 10l1.2-3.9L0 3.8h3.8z"/></svg>
+        <svg class="star" viewBox="0 0 10 10"><path d="M5 0l1.2 3.8H10L6.9 6.1l1.2 3.9L5 7.6 1.9 10l1.2-3.9L0 3.8h3.8z"/></svg>
+        <svg class="star" viewBox="0 0 10 10"><path d="M5 0l1.2 3.8H10L6.9 6.1l1.2 3.9L5 7.6 1.9 10l1.2-3.9L0 3.8h3.8z"/></svg>
+      </div>
+      <p class="test-text">The Obsidian watch strap is absolutely extraordinary. Three years in and it's aged into the most beautiful patina — it tells a story. This is what luxury truly means.</p>
+      <div class="test-author"><div class="test-avatar">AR</div><div><div class="test-name">Ahmed Raza</div><div class="test-location">Dubai, UAE</div></div></div>
+    </div>
+    <div class="test-card">
+      <div class="test-quote">"</div>
+      <div class="test-stars">
+        <svg class="star" viewBox="0 0 10 10"><path d="M5 0l1.2 3.8H10L6.9 6.1l1.2 3.9L5 7.6 1.9 10l1.2-3.9L0 3.8h3.8z"/></svg>
+        <svg class="star" viewBox="0 0 10 10"><path d="M5 0l1.2 3.8H10L6.9 6.1l1.2 3.9L5 7.6 1.9 10l1.2-3.9L0 3.8h3.8z"/></svg>
+        <svg class="star" viewBox="0 0 10 10"><path d="M5 0l1.2 3.8H10L6.9 6.1l1.2 3.9L5 7.6 1.9 10l1.2-3.9L0 3.8h3.8z"/></svg>
+        <svg class="star" viewBox="0 0 10 10"><path d="M5 0l1.2 3.8H10L6.9 6.1l1.2 3.9L5 7.6 1.9 10l1.2-3.9L0 3.8h3.8z"/></svg>
+        <svg class="star" viewBox="0 0 10 10"><path d="M5 0l1.2 3.8H10L6.9 6.1l1.2 3.9L5 7.6 1.9 10l1.2-3.9L0 3.8h3.8z"/></svg>
+      </div>
+      <p class="test-text">I've bought handbags from Hermès and Louis Vuitton. Veltoro craftsmanship rivals them both at a fraction of the price. The Architect Tote is my daily companion — flawless.</p>
+      <div class="test-author"><div class="test-avatar">SK</div><div><div class="test-name">Sofia Khalil</div><div class="test-location">London, UK</div></div></div>
+    </div>
+    <div class="test-card">
+      <div class="test-quote">"</div>
+      <div class="test-stars">
+        <svg class="star" viewBox="0 0 10 10"><path d="M5 0l1.2 3.8H10L6.9 6.1l1.2 3.9L5 7.6 1.9 10l1.2-3.9L0 3.8h3.8z"/></svg>
+        <svg class="star" viewBox="0 0 10 10"><path d="M5 0l1.2 3.8H10L6.9 6.1l1.2 3.9L5 7.6 1.9 10l1.2-3.9L0 3.8h3.8z"/></svg>
+        <svg class="star" viewBox="0 0 10 10"><path d="M5 0l1.2 3.8H10L6.9 6.1l1.2 3.9L5 7.6 1.9 10l1.2-3.9L0 3.8h3.8z"/></svg>
+        <svg class="star" viewBox="0 0 10 10"><path d="M5 0l1.2 3.8H10L6.9 6.1l1.2 3.9L5 7.6 1.9 10l1.2-3.9L0 3.8h3.8z"/></svg>
+        <svg class="star" viewBox="0 0 10 10"><path d="M5 0l1.2 3.8H10L6.9 6.1l1.2 3.9L5 7.6 1.9 10l1.2-3.9L0 3.8h3.8z"/></svg>
+      </div>
+      <p class="test-text">The Oxford Derbies are the finest shoes I've ever worn. Goodyear-welted soles, unmatched finishing. They turned every head at my board meeting. A conversation piece.</p>
+      <div class="test-author"><div class="test-avatar">JM</div><div><div class="test-name">James Mackay</div><div class="test-location">New York, USA</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="newsletter" id="contact">
+  <div class="nl-bg"></div>
+  <div class="nl-line reveal">
+    <div class="nl-line-bar"></div>
+    <span class="nl-eyebrow">Join the Inner Circle</span>
+    <div class="nl-line-bar"></div>
+  </div>
+  <h2 class="nl-title reveal">FIRST TO<br><em>Know More</em></h2>
+  <p class="nl-sub reveal">Private sales. New arrivals. Behind-the-scenes craft stories.<br>For those who appreciate the difference.</p>
+  <div class="nl-form reveal">
+    <input type="email" class="nl-input" id="nlInput" placeholder="Your email address">
+    <button class="nl-btn" id="nlBtn" onclick="subscribe()">Subscribe</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand-logo">VELT<span>O</span>RO</div>
+      <div class="footer-tagline">"Where leather becomes legacy."</div>
+      <p class="footer-about">Handcrafted leather accessories for those who live deliberately. Every piece made to outlast trends, seasons, and decades.</p>
+      <div class="social-links">
+        <a href="#" class="social-link" title="Instagram">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+        </a>
+        <a href="#" class="social-link" title="Pinterest">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.24 2.65 7.86 6.39 9.29-.09-.78-.17-1.98.04-2.83.18-.77 1.23-5.22 1.23-5.22s-.31-.63-.31-1.56c0-1.46.85-2.56 1.9-2.56.9 0 1.33.67 1.33 1.48 0 .9-.58 2.26-.87 3.51-.25 1.05.52 1.9 1.55 1.9 1.85 0 3.1-2.37 3.1-5.17 0-2.14-1.44-3.63-3.5-3.63-2.38 0-3.78 1.79-3.78 3.63 0 .72.27 1.49.62 1.91.07.08.08.15.06.23l-.23.95c-.04.14-.13.17-.29.1-1.09-.51-1.77-2.1-1.77-3.38 0-2.74 1.99-5.26 5.74-5.26 3.01 0 5.35 2.15 5.35 5.01 0 2.99-1.88 5.4-4.49 5.4-.88 0-1.7-.46-1.98-1l-.54 2.02c-.19.75-.72 1.69-1.08 2.26.81.25 1.67.39 2.55.39 5.52 0 10-4.48 10-10S17.52 2 12 2z"/></svg>
+        </a>
+        <a href="#" class="social-link" title="Facebook">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+        </a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Collections</div>
+      <ul class="footer-links">
+        <li><a href="#" onclick="filterByCategory('watches');return false;">Luxury Watches</a></li>
+        <li><a href="#" onclick="filterByCategory('bags');return false;">Leather Bags</a></li>
+        <li><a href="#" onclick="filterByCategory('shoes');return false;">Oxford Shoes</a></li>
+        <li><a href="#" onclick="filterByCategory('accessories');return false;">Belts & Wallets</a></li>
+        <li><a href="#shop">New Arrivals</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Company</div>
+      <ul class="footer-links">
+        <li><a href="#about">Our Story</a></li>
+        <li><a href="#craft">The Craft</a></li>
+        <li><a href="#about">Sustainability</a></li>
+        <li><a href="#contact">Press</a></li>
+        <li><a href="#contact">Careers</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Customer Care</div>
+      <ul class="footer-links">
+        <li><a href="#shop">Sizing Guide</a></li>
+        <li><a href="#contact">Shipping & Returns</a></li>
+        <li><a href="#craft">Care Instructions</a></li>
+        <li><a href="#about">Lifetime Repair</a></li>
+        <li><a href="#contact">Contact Us</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2026 <span>VELTORO</span>. All Rights Reserved. Crafted with ♦ precision.</div>
+    <div class="footer-legal">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+      <a href="#">Cookie Policy</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ═══════════════════════════════════
+   DATA
+═══════════════════════════════════ */
+const PRODUCTS = [
+  {
+    id: 1, cat: 'watches', cls: 'p1', badge: 'New',
+    name: 'Obsidian Chrono Watch',
+    material: 'Full-Grain Leather',
+    price: 420,
+    desc: 'A masterpiece of horological design. The Obsidian Chrono features a hand-stitched full-grain leather strap with brushed obsidian buckle. Ages beautifully with every wear.',
+    specs: [['Origin','Florence, Italy'],['Tanning','Vegetable'],['Stitching','Saddle stitch'],['Width','22mm']],
+    sizes: ['20mm','22mm','24mm'],
+    svgPath: `<svg viewBox="0 0 100 100" stroke="#c9a84c" fill="none" stroke-width="1.5"><circle cx="50" cy="50" r="32"/><circle cx="50" cy="50" r="22"/><line x1="50" y1="32" x2="50" y2="50" stroke-width="2" stroke-linecap="round"/><line x1="50" y1="50" x2="62" y2="57" stroke-linecap="round"/><rect x="38" y="16" width="24" height="6" rx="3"/><rect x="38" y="78" width="24" height="6" rx="3"/></svg>`,
+    bg: 'linear-gradient(135deg,#1a1208,#2a1e0e)'
+  },
+  {
+    id: 2, cat: 'bags', cls: 'p2', badge: 'Bestseller',
+    name: 'The Architect Tote',
+    material: 'Vegetable-Tanned',
+    price: 680,
+    desc: 'Structured perfection. The Architect Tote is crafted from full-grain vegetable-tanned leather, developing a rich patina over time. Brass hardware, suede interior lining.',
+    specs: [['Origin','Buenos Aires'],['Tanning','Vegetable'],['Lining','Italian suede'],['Dimensions','38×28×14cm']],
+    sizes: ['One Size'],
+    svgPath: `<svg viewBox="0 0 100 100" stroke="#c9a84c" fill="none" stroke-width="1.5"><rect x="18" y="38" width="64" height="46" rx="5"/><path d="M36 38V32a14 14 0 0128 0v6"/><line x1="18" y1="56" x2="82" y2="56"/><line x1="50" y1="56" x2="50" y2="84"/></svg>`,
+    bg: 'linear-gradient(135deg,#0e0e0e,#1c1208)'
+  },
+  {
+    id: 3, cat: 'shoes', cls: 'p3', badge: null,
+    name: 'Caliber Oxford Derby',
+    material: 'Calfskin Leather',
+    price: 540,
+    desc: 'Goodyear-welted construction meets Italian calfskin. The Caliber Oxford is hand-lasted over wooden forms, with a leather-lined interior and double-leather sole.',
+    specs: [['Origin','Northampton, UK'],['Construction','Goodyear Welt'],['Upper','French Calfskin'],['Sole','Double leather']],
+    sizes: ['UK 7','UK 8','UK 9','UK 10','UK 11'],
+    svgPath: `<svg viewBox="0 0 100 100" stroke="#c9a84c" fill="none" stroke-width="1.5"><path d="M12 68 Q22 44 52 42 Q68 40 86 54L88 68 Q68 74 12 72Z"/><path d="M12 68Q24 74 88 68"/></svg>`,
+    bg: 'linear-gradient(135deg,#14100a,#221a0e)'
+  },
+  {
+    id: 4, cat: 'accessories', cls: 'p4', badge: 'Limited',
+    name: 'Noir Bifold Wallet',
+    material: 'Nappa Leather',
+    price: 185,
+    desc: 'Slim, sleek, and devastatingly elegant. The Noir Bifold holds 8 cards and cash with zero bulk. Hand-dyed Nappa leather with a silk-like hand feel.',
+    specs: [['Origin','Milan, Italy'],['Leather','Nappa'],['Cards','8 slots'],['Dimensions','10×9cm folded']],
+    sizes: ['One Size'],
+    svgPath: `<svg viewBox="0 0 100 100" stroke="#c9a84c" fill="none" stroke-width="1.5"><rect x="14" y="32" width="58" height="38" rx="4"/><rect x="58" y="44" width="28" height="16" rx="4"/><circle cx="70" cy="52" r="3"/><line x1="14" y1="46" x2="58" y2="46"/></svg>`,
+    bg: 'linear-gradient(135deg,#0f0f0f,#181208)'
+  },
+  {
+    id: 5, cat: 'watches', cls: 'p5', badge: null,
+    name: 'Heritage Pilot Strap',
+    material: 'Horween Leather',
+    price: 290,
+    desc: 'Inspired by vintage aviation, the Heritage Pilot Strap is crafted from American Horween leather — the same tannery supplying watch brands since 1905.',
+    specs: [['Origin','Chicago, USA'],['Tanning','Chrome-Excel'],['Buckle','Vintage brass'],['Width','20mm / 18mm']],
+    sizes: ['18mm','20mm','22mm'],
+    svgPath: `<svg viewBox="0 0 100 100" stroke="#c9a84c" fill="none" stroke-width="1.5"><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="20"/><line x1="50" y1="35" x2="50" y2="50" stroke-width="2.5" stroke-linecap="round"/><line x1="50" y1="50" x2="65" y2="55" stroke-linecap="round"/><rect x="40" y="16" width="20" height="7" rx="3.5"/><rect x="40" y="77" width="20" height="7" rx="3.5"/></svg>`,
+    bg: 'linear-gradient(135deg,#1a1000,#2a1800)'
+  },
+  {
+    id: 6, cat: 'bags', cls: 'p6', badge: null,
+    name: 'Nomad Messenger',
+    material: 'Waxed Canvas & Leather',
+    price: 460,
+    desc: 'Built for the modern nomad. British waxed canvas body with full-grain leather trim, antique brass hardware, and padded laptop sleeve. A lifetime companion.',
+    specs: [['Origin','London, UK'],['Canvas','Halley Stevensons'],['Trim','Full-grain cow'],['Capacity','15" laptop']],
+    sizes: ['One Size'],
+    svgPath: `<svg viewBox="0 0 100 100" stroke="#c9a84c" fill="none" stroke-width="1.5"><rect x="12" y="35" width="76" height="55" rx="5"/><path d="M30 35V26a20 7 0 0140 0v9"/><line x1="12" y1="55" x2="88" y2="55"/></svg>`,
+    bg: 'linear-gradient(135deg,#0a0a0a,#1a100a)'
+  },
+  {
+    id: 7, cat: 'accessories', cls: 'p7', badge: 'New',
+    name: 'Cintura Double-Pin Belt',
+    material: 'Shell Cordovan',
+    price: 240,
+    desc: 'The Cintura is made from Shell Cordovan — the rarest and most prized leather in the world, harvested from a specific muscle beneath the hide of horses.',
+    specs: [['Origin','Northampton'],['Leather','Shell Cordovan'],['Buckle','Solid brass'],['Width','35mm']],
+    sizes: ['28"','30"','32"','34"','36"','38"'],
+    svgPath: `<svg viewBox="0 0 100 100" stroke="#c9a84c" fill="none" stroke-width="1.5"><rect x="10" y="42" width="80" height="16" rx="3"/><rect x="78" y="40" width="12" height="20" rx="2"/><line x1="10" y1="50" x2="30" y2="50" stroke-width="2.5"/></svg>`,
+    bg: 'linear-gradient(135deg,#120e08,#1e1610)'
+  },
+  {
+    id: 8, cat: 'shoes', cls: 'p8', badge: 'Sale',
+    name: 'Vesper Chelsea Boot',
+    material: 'Burnished Calf',
+    price: 620,
+    desc: 'Hand-burnished calfskin with a hand-graduated patina — no two pairs ever identical. Blake-stitched construction, leather sole, and elasticated gore panels.',
+    specs: [['Origin','Florence, Italy'],['Construction','Blake stitch'],['Upper','Burnished calf'],['Sole','Leather + rubber']],
+    sizes: ['UK 6','UK 7','UK 8','UK 9','UK 10'],
+    svgPath: `<svg viewBox="0 0 100 100" stroke="#c9a84c" fill="none" stroke-width="1.5"><path d="M15 72 Q20 48 45 45 Q65 42 85 58L87 72 Q65 80 15 76Z"/><path d="M15 72Q25 78 87 72"/><rect x="40" y="28" width="20" height="18" rx="4"/></svg>`,
+    bg: 'linear-gradient(135deg,#0e0e0e,#181412)'
+  }
+];
+
+/* ═══════════════════════════════════
+   STATE
+═══════════════════════════════════ */
+let cart = [];
+let wishlist = new Set();
+let currentFilter = 'all';
+
+/* ═══════════════════════════════════
+   RENDER PRODUCTS
+═══════════════════════════════════ */
+function renderProducts(filter = 'all') {
+  const grid = document.getElementById('productGrid');
+  const filtered = filter === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.cat === filter);
+  
+  grid.innerHTML = filtered.map(p => `
+    <div class="product-card ${p.cls}" data-cat="${p.cat}" data-id="${p.id}" style="animation:fadeUp 0.5s ease forwards">
+      <div class="product-img">
+        <div class="product-img-inner" style="background:${p.bg}">
+          <div class="product-img-icon">${p.svgPath}</div>
+        </div>
+        ${p.badge ? `<div class="product-badge${p.badge==='Sale'?' sale':''}">${p.badge}</div>` : ''}
+        <button class="product-wishlist ${wishlist.has(p.id)?'active':''}" onclick="toggleWishlist(event,${p.id})" title="Wishlist">
+          ${wishlist.has(p.id) ? '♥' : '♡'}
+        </button>
+        <div class="product-actions">
+          <button class="action-btn" onclick="openModal(event,${p.id})">View</button>
+          <button class="action-btn primary" onclick="addToCart(event,${p.id})">Add to Cart</button>
+        </div>
+      </div>
+      <div class="product-name" style="cursor:none" onclick="openModal(event,${p.id})">${p.name}</div>
+      <div class="product-meta">
+        <span class="product-material">${p.material}</span>
+        <span class="product-price">$${p.price}</span>
+      </div>
+    </div>
+  `).join('');
+
+  // re-attach cursor hover
+  attachCursorHovers();
+}
+
+/* ═══════════════════════════════════
+   FILTER
+═══════════════════════════════════ */
+function filterProducts(btn, cat) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentFilter = cat;
+  renderProducts(cat);
+}
+
+function filterByCategory(cat) {
+  currentFilter = cat;
+  const btn = [...document.querySelectorAll('.filter-btn')].find(b => b.textContent.toLowerCase().includes(cat)) || document.querySelector('.filter-btn');
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderProducts(cat);
+  document.getElementById('shop').scrollIntoView({ behavior: 'smooth' });
+}
+
+/* ═══════════════════════════════════
+   CART
+═══════════════════════════════════ */
+function addToCart(e, id, size) {
+  if (e) e.stopPropagation();
+  const p = PRODUCTS.find(x => x.id === id);
+  if (!p) return;
+  const existing = cart.find(c => c.id === id);
+  if (existing) { existing.qty++; }
+  else { cart.push({ ...p, qty: 1 }); }
+  updateCartUI();
+  showToast(`${p.name} added to cart`);
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(c => c.id !== id);
+  updateCartUI();
+  renderCartItems();
+}
+
+function changeQty(id, delta) {
+  const item = cart.find(c => c.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) { removeFromCart(id); return; }
+  updateCartUI();
+  renderCartItems();
+}
+
+function updateCartUI() {
+  const total = cart.reduce((s, c) => s + c.qty, 0);
+  const count = document.getElementById('cartCount');
+  count.textContent = total;
+  count.classList.toggle('show', total > 0);
+  renderCartItems();
+}
+
+function renderCartItems() {
+  const container = document.getElementById('cartItems');
+  const empty = document.getElementById('cartEmpty');
+  const footer = document.getElementById('cartFooter');
+  
+  if (cart.length === 0) {
+    empty.style.display = 'flex';
+    footer.style.display = 'none';
+    container.innerHTML = '';
+    container.appendChild(empty);
+    return;
+  }
+  empty.style.display = 'none';
+  footer.style.display = 'block';
+  
+  const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
+  document.getElementById('cartTotal').textContent = `$${subtotal.toLocaleString()}`;
+  
+  container.innerHTML = cart.map(item => `
+    <div class="cart-item">
+      <div class="cart-item-img" style="background:${item.bg};border:1px solid rgba(201,168,76,0.1)">
+        <div style="opacity:0.3;transform:scale(0.5)">${item.svgPath}</div>
+      </div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-material">${item.material}</div>
+        <div class="cart-item-controls">
+          <button class="qty-btn" onclick="changeQty(${item.id},-1)">−</button>
+          <span class="qty-num">${item.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${item.id},1)">+</button>
+        </div>
+        <button class="cart-item-remove" onclick="removeFromCart(${item.id})">Remove</button>
+      </div>
+      <div class="cart-item-price">$${(item.price * item.qty).toLocaleString()}</div>
+    </div>
+  `).join('');
+}
+
+function openCart() {
+  document.getElementById('cartDrawer').classList.add('open');
+  document.getElementById('cartOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeCart() {
+  document.getElementById('cartDrawer').classList.remove('open');
+  document.getElementById('cartOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function checkout() {
+  if (cart.length === 0) return;
+  showToast('Redirecting to checkout...');
+  setTimeout(() => {
+    showToast('Thank you for your order! ✦');
+    cart = [];
+    updateCartUI();
+    closeCart();
+  }, 1500);
+}
+
+/* ═══════════════════════════════════
+   WISHLIST
+═══════════════════════════════════ */
+function toggleWishlist(e, id) {
+  if (e) e.stopPropagation();
+  const p = PRODUCTS.find(x => x.id === id);
+  if (wishlist.has(id)) {
+    wishlist.delete(id);
+    showToast(`Removed from wishlist`);
+  } else {
+    wishlist.add(id);
+    showToast(`Added to wishlist — ${p.name}`);
+  }
+  renderProducts(currentFilter);
+}
+
+/* ═══════════════════════════════════
+   PRODUCT MODAL
+═══════════════════════════════════ */
+let modalSelectedSize = null;
+
+function openModal(e, id) {
+  if (e) e.stopPropagation();
+  const p = PRODUCTS.find(x => x.id === id);
+  if (!p) return;
+  modalSelectedSize = p.sizes[0];
+
+  document.getElementById('modalImg').innerHTML = `
+    <div style="width:100%;height:100%;min-height:320px;background:${p.bg};display:flex;align-items:center;justify-content:center;">
+      <div style="opacity:0.35;transform:scale(1.4)">${p.svgPath}</div>
+    </div>`;
+
+  document.getElementById('modalDetails').innerHTML = `
+    <div class="modal-category">${p.cat.charAt(0).toUpperCase()+p.cat.slice(1)}</div>
+    <div class="modal-name">${p.name}</div>
+    <div class="modal-price">$${p.price}</div>
+    <div class="modal-desc">${p.desc}</div>
+    <div class="modal-specs">
+      ${p.specs.map(s=>`<div class="modal-spec"><span>${s[0]}</span><span>${s[1]}</span></div>`).join('')}
+    </div>
+    ${p.sizes.length > 1 ? `
+      <div class="modal-size-label">Select Size</div>
+      <div class="modal-sizes" id="modalSizes">
+        ${p.sizes.map((s,i)=>`<button class="size-btn${i===0?' active':''}" onclick="selectSize(this,'${s}')">${s}</button>`).join('')}
+      </div>` : ''}
+    <button class="modal-add" onclick="addToCart(null,${p.id});closeModal()">Add to Cart</button>
+    <button class="modal-wishlist-btn" onclick="toggleWishlist(null,${p.id});closeModal()">
+      ${wishlist.has(p.id) ? '♥ Remove from Wishlist' : '♡ Add to Wishlist'}
+    </button>`;
+
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function selectSize(btn, size) {
+  document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  modalSelectedSize = size;
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+/* ═══════════════════════════════════
+   TOAST
+═══════════════════════════════════ */
+let toastTimer;
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toastText').textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+}
+
+/* ═══════════════════════════════════
+   NEWSLETTER
+═══════════════════════════════════ */
+function subscribe() {
+  const input = document.getElementById('nlInput');
+  const btn = document.getElementById('nlBtn');
+  if (!input.value.includes('@')) { input.style.borderColor = '#8b1a1a'; setTimeout(()=>input.style.borderColor='',1500); return; }
+  btn.textContent = 'Subscribed ✦';
+  btn.style.background = '#2a5c2a';
+  btn.style.color = '#a0e0a0';
+  input.value = '';
+  input.placeholder = 'Thank you for joining the inner circle';
+  showToast('Welcome to the Veltoro inner circle ✦');
+}
+
+/* ═══════════════════════════════════
+   MOBILE MENU
+═══════════════════════════════════ */
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+hamburger.addEventListener('click', () => {
+  hamburger.classList.toggle('open');
+  mobileMenu.classList.toggle('open');
+  document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+});
+function closeMobile() {
+  hamburger.classList.remove('open');
+  mobileMenu.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+/* ═══════════════════════════════════
+   CURSOR
+═══════════════════════════════════ */
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.transform = `translate(${mx - 4}px, ${my - 4}px)`;
+});
+function animateRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.transform = `translate(${rx - 18}px, ${ry - 18}px)`;
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+function attachCursorHovers() {
+  document.querySelectorAll('a, button, .cat-card, .product-card, .filter-btn, .size-btn').forEach(el => {
+    el.addEventListener('mouseenter', () => { ring.style.width='56px'; ring.style.height='56px'; ring.style.opacity='0.9'; });
+    el.addEventListener('mouseleave', () => { ring.style.width='36px'; ring.style.height='36px'; ring.style.opacity='0.6'; });
+  });
+}
+attachCursorHovers();
+
+/* ═══════════════════════════════════
+   NAVBAR SCROLL
+═══════════════════════════════════ */
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+/* ═══════════════════════════════════
+   SCROLL REVEAL
+═══════════════════════════════════ */
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+  });
+}, { threshold: 0.1 });
+revealEls.forEach(el => observer.observe(el));
+
+/* ═══════════════════════════════════
+   COUNTER ANIMATION
+═══════════════════════════════════ */
+const counterObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    const nums = entry.target.querySelectorAll('.stat-num[data-target]');
+    nums.forEach(el => {
+      const target = parseInt(el.dataset.target);
+      const suffix = target >= 1000 ? 'K+' : target > 20 ? '+' : '';
+      const displayTarget = target >= 1000 ? Math.round(target/1000) : target;
+      let current = 0;
+      const step = displayTarget / 60;
+      const timer = setInterval(() => {
+        current += step;
+        if (current >= displayTarget) {
+          el.textContent = displayTarget + suffix;
+          clearInterval(timer);
+        } else {
+          el.textContent = Math.floor(current) + suffix;
+        }
+      }, 20);
+    });
+    counterObserver.unobserve(entry.target);
+  });
+}, { threshold: 0.4 });
+const craftVisual = document.querySelector('.craft-visual');
+if (craftVisual) counterObserver.observe(craftVisual);
+
+/* ═══════════════════════════════════
+   SMOOTH SCROLL NAV
+═══════════════════════════════════ */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+  });
+});
+
+/* ═══════════════════════════════════
+   CLOSE ON OVERLAY CLICK
+═══════════════════════════════════ */
+document.getElementById('cartOverlay').addEventListener('click', closeCart);
+document.getElementById('cartClose').addEventListener('click', closeCart);
+document.getElementById('modalOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+/* ═══════════════════════════════════
+   KEYBOARD CLOSE
+═══════════════════════════════════ */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeCart(); closeModal(); closeMobile(); }
+});
+
+/* ═══════════════════════════════════
+   INIT
+═══════════════════════════════════ */
+renderProducts();
+updateCartUI();
+</script>
+</body>
+</html>
